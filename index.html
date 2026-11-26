@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en-BD">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Climate-Resilient Crop Planner | Bangladesh</title>
+<meta name="description" content="District-based climate-resilient crop planning for Bangladesh, with seasonal recommendations and Bangla audio guidance.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%0A%20%20%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2218%22%20fill%3D%22%2318302a%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M32%2049V23M32%2032c-8-1-13-6-14-14%208%201%2013%205%2014%2014Zm0%207c8-1%2013-6%2014-14-8%201-13%205-14%2014Z%22%20fill%3D%22none%22%20stroke%3D%22%23d8e26d%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%3C%2Fsvg%3E%0A">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap">
+<style>
+/* Minimal reset (replaces Tailwind preflight) */
+*,::before,::after{box-sizing:border-box;border:0 solid;margin:0;padding:0}
+html{line-height:1.5;-webkit-text-size-adjust:100%}
+ol,ul{list-style:none}
+img,svg{display:block;vertical-align:middle}
+button,input{font:inherit;letter-spacing:inherit;color:inherit;border-radius:0;background:transparent}
+small{font-size:80%}
+a{color:inherit;text-decoration:inherit}
+h1,h2,h3,h4{font-size:inherit;font-weight:inherit}
+strong{font-weight:bolder}
+:focus-visible{outline:2px solid #246b70;outline-offset:2px}
+
+
+
+:root {
+  --ink: #18302a;
+  --paper: #f4f0e6;
+  --cream: #fbf8f0;
+  --line: rgba(24, 48, 42, .13);
+  --lime: #d8e26d;
+  --muted: #66736d;
+}
+
+* { box-sizing: border-box; }
+html { background: var(--paper); }
+body { margin: 0; color: var(--ink); font-family: 'DM Sans', sans-serif; -webkit-font-smoothing: antialiased; }
+button, input { font: inherit; }
+button { color: inherit; }
+
+.app-shell { min-height: 100vh; position: relative; overflow: hidden; background: var(--paper); }
+.topographic-lines { position: fixed; inset: 0; pointer-events: none; opacity: .16; z-index: 0; background-image: repeating-radial-gradient(ellipse at 82% 15%, transparent 0 44px, rgba(35,76,61,.2) 45px, transparent 46px 58px); mask-image: linear-gradient(to bottom, #000, transparent 44%); }
+.topbar, .planner-grid, footer { position: relative; z-index: 1; }
+.topbar { min-height: 92px; display: flex; align-items: center; justify-content: space-between; padding: 18px 34px; border-bottom: 1px solid var(--line); background: rgba(244,240,230,.88); backdrop-filter: blur(15px); }
+.brand-lockup { display: flex; gap: 13px; align-items: center; }
+.brand-mark { width: 45px; height: 45px; border-radius: 15px 15px 15px 3px; display: grid; place-items: center; color: #edf4c5; background: var(--ink); box-shadow: 0 9px 28px rgba(23,48,42,.18); }
+.eyebrow { margin: 0 0 3px; text-transform: uppercase; letter-spacing: .14em; font-size: 10px; font-weight: 700; color: var(--muted); }
+h1 { margin: 0; font-family: 'Fraunces', serif; font-size: clamp(19px,2vw,27px); letter-spacing: -.035em; line-height: 1; }
+h1 span { font-weight: 600; color: #59764c; }
+.header-status { display: flex; align-items: center; gap: 10px; padding: 9px 13px; border: 1px solid var(--line); border-radius: 13px; background: rgba(251,248,240,.72); }
+.header-status .status-dot { width: 9px; height: 9px; border-radius: 50%; background: #799447; box-shadow: 0 0 0 5px rgba(121,148,71,.14); }
+.header-status div { display: flex; flex-direction: column; gap: 1px; font-size: 11px; }
+.header-status small { color: var(--muted); }
+
+.planner-grid { display: grid; grid-template-columns: minmax(285px, 330px) 1fr; min-height: calc(100vh - 134px); }
+.selector-panel { position: relative; padding: 29px 24px; border-right: 1px solid var(--line); background: rgba(251,248,240,.72); }
+.panel-intro, .section-heading { display: flex; align-items: center; gap: 11px; }
+.step-number { font-family: 'Fraunces', serif; font-size: 27px; color: #a4ad80; }
+.panel-intro h2, .section-heading h3 { margin: 0; font-family: 'Fraunces', serif; font-size: 20px; letter-spacing: -.025em; }
+.district-trigger { width: 100%; margin: 22px 0 25px; padding: 13px; display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; text-align: left; border: 1px solid rgba(24,48,42,.17); border-radius: 17px; background: #fffdf7; cursor: pointer; box-shadow: 0 9px 30px rgba(32,56,48,.07); transition: transform .2s, border-color .2s; }
+.district-trigger:hover { transform: translateY(-2px); border-color: #82916a; }
+.district-pin { width: 39px; height: 39px; display: grid; place-items: center; border-radius: 12px; background: var(--lime); }
+.district-trigger small, .district-trigger strong { display: block; }
+.district-trigger small { color: var(--muted); font-size: 10px; margin-bottom: 1px; }
+.district-trigger strong { font-size: 15px; }
+.district-trigger svg:last-child { transition: transform .2s; }
+.district-trigger svg.rotate { transform: rotate(180deg); }
+.district-popover { position: absolute; top: 137px; left: 20px; right: 20px; z-index: 10; overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: #fffdf8; box-shadow: 0 24px 70px rgba(22,47,39,.22); animation: pop .2s ease-out; }
+@keyframes pop { from { transform: translateY(-8px) scale(.98); opacity: 0; } }
+.search-box { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; padding: 12px 13px; border-bottom: 1px solid var(--line); }
+.search-box input { width: 100%; outline: 0; border: 0; background: transparent; font-size: 12px; }
+.search-box button { padding: 3px; border: 0; background: transparent; cursor: pointer; }
+.district-groups { max-height: 390px; overflow-y: auto; padding: 9px; }
+.district-group p { display: flex; align-items: center; gap: 6px; margin: 7px 5px; color: var(--muted); font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; }
+.district-group p span { width: 7px; height: 7px; border-radius: 50%; }
+.district-group div { display: flex; flex-wrap: wrap; gap: 4px; }
+.district-group button { padding: 5px 7px; border: 1px solid transparent; border-radius: 7px; background: #f4f1e8; font-size: 10px; cursor: pointer; }
+.district-group button:hover, .district-group button.active { border-color: #6e805c; background: #e9edcf; }
+.empty-search { padding: 35px 12px; text-align: center; color: var(--muted); font-size: 12px; }
+.zone-label { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 10px; }
+.zone-label span { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; }
+.zone-label small { color: var(--muted); font-size: 8px; }
+.zone-list { display: grid; gap: 8px; }
+.zone-button { width: 100%; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; padding: 11px; text-align: left; border: 1px solid transparent; border-radius: 14px; background: transparent; cursor: pointer; transition: background .2s, transform .2s, border-color .2s; }
+.zone-button:hover { transform: translateX(3px); background: rgba(255,255,255,.55); }
+.zone-button.active { border-color: color-mix(in srgb, var(--zone) 32%, transparent); background: color-mix(in srgb, var(--zone-soft) 45%, white); }
+.zone-icon { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; color: var(--zone); background: color-mix(in srgb, var(--zone-soft) 57%, white); }
+.zone-button strong, .zone-button small { display: block; }
+.zone-button strong { font-size: 12px; }
+.zone-button small { margin-top: 2px; color: var(--muted); font-family: 'Anek Bangla', sans-serif; font-size: 9px; }
+.zone-count { font-family: 'Fraunces', serif; font-size: 17px; color: var(--zone); opacity: .7; }
+.field-note { position: absolute; bottom: 22px; left: 24px; right: 24px; display: flex; gap: 9px; padding-top: 15px; border-top: 1px solid var(--line); color: #607051; }
+.field-note p { margin: 0; }
+.field-note strong, .field-note span { display: block; }
+.field-note strong { font-size: 10px; margin-bottom: 2px; }
+.field-note span { color: var(--muted); font-size: 8px; line-height: 1.45; }
+
+.workspace { min-width: 0; padding: 22px; }
+.workspace-hero { position: relative; min-height: 220px; overflow: hidden; display: grid; grid-template-columns: 1fr auto; align-items: center; padding: 26px 31px; border-radius: 25px; color: #f8f5e8; background: var(--zone); isolation: isolate; box-shadow: 0 18px 50px color-mix(in srgb, var(--zone) 25%, transparent); }
+.workspace-hero::before { content: ''; position: absolute; inset: 0; z-index: -2; background: linear-gradient(110deg, rgba(15,37,31,.47), transparent 62%); }
+.hero-copy { position: relative; z-index: 2; }
+.breadcrumb { display: flex; gap: 6px; align-items: center; margin-bottom: 25px; font-size: 9px; opacity: .68; }
+.hero-copy .eyebrow { color: rgba(255,255,255,.66); }
+.hero-copy h2 { margin: 2px 0 0; font-family: 'Fraunces', serif; font-size: clamp(34px,4vw,55px); line-height: .96; letter-spacing: -.05em; max-width: 560px; }
+.bangla-title { margin: 3px 0 13px; font-family: 'Anek Bangla', sans-serif; font-size: 18px; color: var(--zone-soft); }
+.hazard-pill { width: fit-content; padding: 6px 10px; display: flex; align-items: center; gap: 7px; border: 1px solid rgba(255,255,255,.19); border-radius: 999px; background: rgba(11,28,24,.19); font-size: 9px; }
+.hazard-pill span { width: 6px; height: 6px; border-radius: 50%; background: var(--lime); }
+.resilience-gauge { position: relative; z-index: 2; width: 142px; text-align: center; }
+.gauge-ring { width: 96px; height: 96px; margin: 0 auto 10px; display: grid; place-items: center; border-radius: 50%; background: conic-gradient(var(--lime) var(--score), rgba(255,255,255,.15) 0); position: relative; }
+.gauge-ring::after { content: ''; position: absolute; inset: 7px; border-radius: 50%; background: var(--zone); }
+.gauge-ring div { z-index: 1; }
+.gauge-ring strong { font-family: 'Fraunces', serif; font-size: 30px; }
+.gauge-ring small { font-size: 9px; opacity: .7; }
+.resilience-gauge p { margin: 0; }
+.resilience-gauge p strong, .resilience-gauge p span { display: block; }
+.resilience-gauge p strong { font-size: 10px; }
+.resilience-gauge p span { margin-top: 3px; font-size: 7px; opacity: .67; line-height: 1.35; }
+.landscape { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
+.sun-disc { position: absolute; width: 145px; height: 145px; right: 19%; top: -43px; border-radius: 50%; background: color-mix(in srgb, var(--zone-soft) 46%, transparent); opacity: .25; }
+.hill { position: absolute; bottom: -52%; border-radius: 50% 50% 0 0; transform: rotate(-4deg); background: color-mix(in srgb, var(--zone-soft) 18%, transparent); }
+.hill.one { width: 78%; height: 105%; left: 22%; }
+.hill.two { width: 67%; height: 78%; left: 48%; bottom: -48%; opacity: .55; }
+.field-lines { position: absolute; right: -4%; bottom: -28%; width: 58%; height: 82%; border-radius: 50% 0 0; transform: rotate(-7deg); background: repeating-radial-gradient(ellipse at bottom right, transparent 0 13px, rgba(255,255,255,.12) 14px, transparent 15px 24px); }
+
+.season-row { display: flex; justify-content: space-between; align-items: center; margin: 20px 4px 15px; }
+.season-tabs { display: flex; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 14px; background: rgba(255,255,255,.48); }
+.season-tabs button { min-width: 90px; padding: 7px 13px; border: 0; border-radius: 10px; background: transparent; cursor: pointer; }
+.season-tabs strong, .season-tabs small { display: block; }
+.season-tabs strong { font-size: 10px; }
+.season-tabs small { margin-top: 1px; color: var(--muted); font-size: 7px; }
+.season-tabs button.active { background: var(--ink); color: #f9f6ea; box-shadow: 0 5px 15px rgba(24,48,42,.19); }
+.season-tabs button.active small { color: #c8d0c8; }
+.content-grid { display: grid; grid-template-columns: minmax(0,1fr) 270px; gap: 15px; }
+.recommendations, .advisory-card, .checklist-card { border: 1px solid var(--line); background: rgba(255,253,247,.78); box-shadow: 0 10px 35px rgba(27,52,43,.045); }
+.recommendations { padding: 18px; border-radius: 20px; }
+.recommendation-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 13px; }
+.recommendation-header h3 { margin: 0; font-family: 'Fraunces', serif; font-size: 18px; }
+.season-chip { display: flex; gap: 5px; align-items: center; padding: 6px 9px; border-radius: 999px; color: #5b683c; background: #edf0d5; font-size: 8px; font-weight: 600; }
+.crop-list { display: grid; gap: 8px; }
+.crop-card { display: grid; grid-template-columns: 22px 38px minmax(150px,1fr) auto 62px; gap: 10px; align-items: center; padding: 11px 10px; border: 1px solid rgba(24,48,42,.09); border-radius: 13px; background: #fffef9; transition: transform .2s, box-shadow .2s; }
+.crop-card:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(27,52,43,.08); }
+.crop-rank { font-family: 'Fraunces', serif; font-size: 12px; color: #a5ad9b; }
+.crop-icon { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 12px 12px 12px 3px; color: #637844; background: #eef1d6; }
+.crop-main div { display: flex; gap: 7px; align-items: baseline; }
+.crop-main h4 { margin: 0; font-family: 'Fraunces', serif; font-size: 14px; }
+.crop-main div span { font-family: 'Anek Bangla', sans-serif; font-size: 11px; color: #71805f; }
+.crop-main p { margin: 1px 0; font-size: 8px; font-weight: 600; color: #52635c; }
+.crop-main small { display: block; max-width: 370px; color: var(--muted); font-size: 7px; line-height: 1.35; }
+.crop-metrics { min-width: 99px; display: grid; gap: 5px; padding-left: 10px; border-left: 1px solid var(--line); }
+.crop-metrics span { display: flex; align-items: center; gap: 5px; color: var(--muted); font-size: 7px; white-space: nowrap; }
+.fit-score { position: relative; padding-bottom: 5px; text-align: right; overflow: hidden; }
+.fit-score strong, .fit-score span { display: block; }
+.fit-score strong { font-family: 'Fraunces', serif; font-size: 17px; }
+.fit-score span { color: var(--muted); font-size: 6px; text-transform: uppercase; letter-spacing: .08em; }
+.fit-score i { position: absolute; right: 0; bottom: 0; height: 2px; border-radius: 2px; }
+.advisory-column { display: grid; gap: 12px; align-content: start; }
+.advisory-card, .checklist-card { padding: 16px; border-radius: 20px; }
+.advisory-card { background: color-mix(in srgb, var(--zone) 92%, #22332b); color: #f7f4e9; }
+.advisory-top { display: flex; align-items: center; gap: 9px; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,.13); }
+.advisory-top > span { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 12px; color: var(--ink); background: var(--lime); }
+.advisory-top p { margin: 0; }
+.advisory-top small, .advisory-top strong { display: block; }
+.advisory-top small { margin-bottom: 1px; font-size: 7px; text-transform: uppercase; letter-spacing: .1em; opacity: .7; }
+.advisory-top strong { font-family: 'Fraunces', serif; font-size: 15px; }
+.advisory-card > p { margin: 13px 0 8px; font-size: 9px; line-height: 1.55; }
+.bangla-advisory { min-height: 47px; font-family: 'Anek Bangla', sans-serif; font-size: 10px; line-height: 1.45; color: var(--zone-soft); }
+.audio-button { width: 100%; margin-top: 13px; display: grid; grid-template-columns: auto 1fr auto; gap: 9px; align-items: center; padding: 10px; text-align: left; border: 0; border-radius: 13px; background: var(--lime); cursor: pointer; color: var(--ink); }
+.audio-button > svg { margin-left: 2px; }
+.audio-button strong, .audio-button small { display: block; }
+.audio-button strong { font-size: 9px; }
+.audio-button small { font-family: 'Anek Bangla', sans-serif; font-size: 8px; }
+.audio-button i { display: flex; gap: 2px; align-items: center; height: 15px; }
+.audio-button i span { width: 2px; height: 5px; border-radius: 2px; background: var(--ink); }
+.audio-button.speaking i span { animation: wave .7s ease-in-out infinite alternate; }
+.audio-button.speaking i span:nth-child(2) { animation-delay: -.3s; }.audio-button.speaking i span:nth-child(3) { animation-delay: -.5s; }.audio-button.speaking i span:nth-child(4) { animation-delay: -.15s; }
+@keyframes wave { to { height: 15px; } }
+.checklist-title { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.checklist-title h4 { margin: 0; font-family: 'Fraunces', serif; font-size: 14px; }
+.checklist-title > span { padding: 4px 6px; border-radius: 7px; background: #e9edd0; color: #657346; font-size: 8px; font-weight: 700; }
+.checklist-items { display: grid; padding-top: 4px; }
+.checklist-items button { display: grid; grid-template-columns: auto 1fr; gap: 8px; align-items: center; padding: 8px 0; text-align: left; border: 0; border-bottom: 1px solid rgba(24,48,42,.08); background: transparent; cursor: pointer; }
+.checklist-items button:last-child { border: 0; }
+.checklist-items button > span { width: 18px; height: 18px; display: grid; place-items: center; border: 1px solid #a9b0a3; border-radius: 6px; }
+.checklist-items button > span.checked { border-color: #6c7d48; background: var(--lime); }
+.checklist-items p { margin: 0; font-size: 8px; }
+footer { min-height: 42px; display: flex; align-items: center; justify-content: space-between; padding: 0 32px; border-top: 1px solid var(--line); color: var(--muted); font-size: 8px; }
+footer p { margin: 0; font-weight: 600; }
+
+@media (max-width: 1000px) {
+  .planner-grid { grid-template-columns: 270px 1fr; }
+  .content-grid { grid-template-columns: 1fr; }
+  .advisory-column { grid-template-columns: 1fr 1fr; }
+  .field-note { display: none; }
+  .crop-main small { display: none; }
+}
+
+@media (max-width: 760px) {
+  .topbar { padding: 15px 18px; }
+  .header-status { display: none; }
+  .planner-grid { display: block; }
+  .selector-panel { padding: 22px 18px; border-right: 0; border-bottom: 1px solid var(--line); }
+  .zone-list { grid-template-columns: 1fr 1fr; }
+  .district-popover { top: 130px; }
+  .workspace { padding: 14px; }
+  .workspace-hero { min-height: 250px; padding: 24px; }
+  .resilience-gauge { width: 100px; }
+  .season-row { align-items: flex-start; gap: 14px; flex-direction: column; }
+  .season-tabs { width: 100%; }
+  .season-tabs button { flex: 1; min-width: 0; padding-inline: 6px; }
+  .crop-card { grid-template-columns: 20px 38px 1fr 60px; }
+  .crop-metrics { display: none; }
+  footer { padding: 12px 18px; gap: 10px; }
+}
+
+@media (max-width: 500px) {
+  .brand-lockup .eyebrow { display: none; }
+  h1 { max-width: 245px; line-height: 1.05; }
+  .zone-list { grid-template-columns: 1fr; }
+  .workspace-hero { grid-template-columns: 1fr; }
+  .resilience-gauge { position: absolute; right: 18px; top: 23px; transform: scale(.78); transform-origin: top right; }
+  .hero-copy h2 { max-width: 260px; font-size: 39px; }
+  .advisory-column { grid-template-columns: 1fr; }
+  .recommendation-header { align-items: flex-start; gap: 8px; }
+  .crop-card { grid-template-columns: 18px 1fr 58px; }
+  .crop-icon { display: none; }
+  .crop-main div { display: block; }
+  footer { display: block; }
+  footer span { display: block; margin-top: 4px; }
+}
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<noscript>This planner needs JavaScript enabled.</noscript>
+<script>
+const seasons=[
+  { id: 'rabi', name: 'Rabi', bangla: 'রবি', months: 'Nov – Mar', cue: 'Cool & dry' },
+  { id: 'kharif1', name: 'Kharif I', bangla: 'খরিফ–১', months: 'Mar – Jun', cue: 'Pre-monsoon' },
+  { id: 'kharif2', name: 'Kharif II', bangla: 'খরিফ–২', months: 'Jul – Oct', cue: 'Monsoon' },
+];
+const zones={
+  salinity: {
+    name: 'Salinity',
+    bangla: 'লবণাক্ততা',
+    short: 'Coastal belt',
+    color: '#246b70',
+    accent: '#b6ddd2',
+    hazard: 'Salt intrusion + tidal surge',
+    districts: ['Bagerhat', 'Barguna', 'Barisal', 'Bhola', 'Chattogram', "Cox's Bazar", 'Feni', 'Jhalokati', 'Khulna', 'Lakshmipur', 'Noakhali', 'Patuakhali', 'Pirojpur', 'Satkhira'],
+    advisory: 'Use raised seedbeds, conserve low-salinity pond water, and schedule irrigation after checking field salinity.',
+    banglaAdvisory: 'উঁচু বীজতলা তৈরি করুন, কম লবণাক্ত পুকুরের পানি সংরক্ষণ করুন এবং মাটির লবণাক্ততা যাচাই করে সেচ দিন।',
+    readiness: 74,
+  },
+  flood: {
+    name: 'Flood & Submergence',
+    bangla: 'বন্যা ও জলমগ্নতা',
+    short: 'Haor + lowlands',
+    color: '#3d6d89',
+    accent: '#c2dce6',
+    hazard: 'Flash flood + waterlogging',
+    districts: ['Brahmanbaria', 'Chandpur', 'Cumilla', 'Dhaka', 'Gazipur', 'Gopalganj', 'Habiganj', 'Kishoreganj', 'Madaripur', 'Moulvibazar', 'Munshiganj', 'Mymensingh', 'Narail', 'Narayanganj', 'Narsingdi', 'Netrokona', 'Shariatpur', 'Sunamganj', 'Sylhet'],
+    advisory: 'Keep seed reserves above flood level, clear drainage channels, and favor short-duration or submergence-tolerant rice.',
+    banglaAdvisory: 'বীজ উঁচু ও নিরাপদ স্থানে রাখুন, পানি নিষ্কাশনের নালা পরিষ্কার করুন এবং স্বল্পমেয়াদি বা জলমগ্নতা-সহনশীল ধান বেছে নিন।',
+    readiness: 67,
+  },
+  drought: {
+    name: 'Drought & Aridity',
+    bangla: 'খরা ও শুষ্কতা',
+    short: 'Barind + uplands',
+    color: '#a66332',
+    accent: '#ead0a7',
+    hazard: 'Heat stress + soil moisture loss',
+    districts: ['Bandarban', 'Chapainawabganj', 'Chuadanga', 'Dinajpur', 'Jashore', 'Jhenaidah', 'Joypurhat', 'Khagrachhari', 'Kushtia', 'Magura', 'Meherpur', 'Naogaon', 'Natore', 'Nilphamari', 'Panchagarh', 'Rajshahi', 'Rangamati', 'Rangpur', 'Thakurgaon'],
+    advisory: 'Mulch immediately after irrigation, irrigate at critical growth stages, and use drought-tolerant, shorter-duration varieties.',
+    banglaAdvisory: 'সেচের পরপরই মালচ ব্যবহার করুন, গাছের সংকটকালীন পর্যায়ে সেচ দিন এবং খরা-সহনশীল স্বল্পমেয়াদি জাত ব্যবহার করুন।',
+    readiness: 81,
+  },
+  erosion: {
+    name: 'River Erosion & Char',
+    bangla: 'নদীভাঙন ও চর',
+    short: 'River corridors',
+    color: '#68723a',
+    accent: '#dbe0b8',
+    hazard: 'Bank erosion + shifting sandy soil',
+    districts: ['Bogura', 'Faridpur', 'Gaibandha', 'Jamalpur', 'Kurigram', 'Lalmonirhat', 'Manikganj', 'Pabna', 'Rajbari', 'Sherpur', 'Sirajganj', 'Tangail'],
+    advisory: 'Use portable inputs, plant quick-return crops on new char land, and maintain vegetative strips along exposed field edges.',
+    banglaAdvisory: 'স্থানান্তরযোগ্য উপকরণ ব্যবহার করুন, নতুন চরে দ্রুত ফলনশীল ফসল লাগান এবং উন্মুক্ত জমির কিনারে ঘাস বা গাছের বেষ্টনী রাখুন।',
+    readiness: 62,
+  },
+};
+const cropPlans={
+  salinity: {
+    rabi: [
+      { name: 'Sunflower', bangla: 'সূর্যমুখী', variety: 'BARI Surjomukhi-2', duration: '95–105 days', water: 'Low', fit: 94, note: 'Performs well with limited fresh water and moderate soil salinity.' },
+      { name: 'Mung bean', bangla: 'মুগ ডাল', variety: 'BARI Mung-6', duration: '55–65 days', water: 'Low', fit: 89, note: 'Short duration; fits before late dry-season salinity peaks.' },
+      { name: 'Watermelon', bangla: 'তরমুজ', variety: 'Raised-bed cultivation', duration: '80–95 days', water: 'Medium', fit: 82, note: 'Use raised beds and low-salinity irrigation at flowering.' },
+    ],
+    kharif1: [
+      { name: 'Aus rice', bangla: 'আউশ ধান', variety: 'BRRI dhan48', duration: '105–110 days', water: 'Medium', fit: 90, note: 'Use early monsoon rain to flush salts from the root zone.' },
+      { name: 'Sesame', bangla: 'তিল', variety: 'BARI Til-4', duration: '85–90 days', water: 'Low', fit: 86, note: 'Tolerates dry spells; avoid standing water after storms.' },
+      { name: 'Sweet potato', bangla: 'মিষ্টি আলু', variety: 'BARI Mistialu-12', duration: '120 days', water: 'Low', fit: 78, note: 'Plant on ridges to reduce saline water contact.' },
+    ],
+    kharif2: [
+      { name: 'Aman rice', bangla: 'আমন ধান', variety: 'BRRI dhan67', duration: '140–145 days', water: 'High', fit: 96, note: 'Salt-tolerant choice for coastal fields with late-season salinity.' },
+      { name: 'Floating vegetables', bangla: 'ভাসমান সবজি', variety: 'Gourd + leafy greens', duration: '45–80 days', water: 'High', fit: 84, note: 'Useful where prolonged monsoon waterlogging limits field access.' },
+      { name: 'Okra', bangla: 'ঢেঁড়স', variety: 'Raised homestead beds', duration: '55–70 days', water: 'Medium', fit: 76, note: 'Keep roots above tidal water on raised beds.' },
+    ],
+  },
+  flood: {
+    rabi: [
+      { name: 'Mustard', bangla: 'সরিষা', variety: 'BARI Sarisha-14', duration: '75–80 days', water: 'Low', fit: 93, note: 'Fast harvest fits the narrow window before early flash floods.' },
+      { name: 'Potato', bangla: 'আলু', variety: 'Short-duration crop', duration: '80–90 days', water: 'Medium', fit: 86, note: 'Plant promptly after water recedes; maintain field drainage.' },
+      { name: 'Maize', bangla: 'ভুট্টা', variety: 'Raised rows', duration: '120–135 days', water: 'Medium', fit: 79, note: 'Select higher ground and protect seedlings from waterlogging.' },
+    ],
+    kharif1: [
+      { name: 'Early Aus rice', bangla: 'আগাম আউশ', variety: 'BRRI dhan48', duration: '105–110 days', water: 'Medium', fit: 91, note: 'Early establishment lowers exposure to peak monsoon flood.' },
+      { name: 'Jute', bangla: 'পাট', variety: 'Floodplain adapted', duration: '110–120 days', water: 'High', fit: 85, note: 'Suits floodplain moisture where drainage remains adequate early.' },
+      { name: 'Stem amaranth', bangla: 'ডাঁটা শাক', variety: 'Raised bed', duration: '35–45 days', water: 'Medium', fit: 80, note: 'Quick return before deeper inundation.' },
+    ],
+    kharif2: [
+      { name: 'Submergence rice', bangla: 'জলমগ্নতা-সহনশীল ধান', variety: 'BRRI dhan51 / 52', duration: '140–150 days', water: 'High', fit: 97, note: 'Designed for fields facing temporary complete submergence.' },
+      { name: 'Deepwater rice', bangla: 'বোনা আমন', variety: 'Local deepwater type', duration: '150+ days', water: 'High', fit: 88, note: 'Consider only in predictably deep, slowly rising flood basins.' },
+      { name: 'Bottle gourd', bangla: 'লাউ', variety: 'Raised trellis', duration: '70–90 days', water: 'Medium', fit: 77, note: 'Grow near homesteads with vines trained above flood level.' },
+    ],
+  },
+  drought: {
+    rabi: [
+      { name: 'Chickpea', bangla: 'ছোলা', variety: 'BARI Chola-10', duration: '115–125 days', water: 'Low', fit: 95, note: 'Uses residual soil moisture and needs little irrigation.' },
+      { name: 'Lentil', bangla: 'মসুর', variety: 'BARI Masur-8', duration: '105–115 days', water: 'Low', fit: 92, note: 'Strong low-water option after transplanted Aman harvest.' },
+      { name: 'Wheat', bangla: 'গম', variety: 'Heat-tolerant, timely sown', duration: '105–115 days', water: 'Medium', fit: 84, note: 'Sow early and protect crown-root initiation with irrigation.' },
+    ],
+    kharif1: [
+      { name: 'Mung bean', bangla: 'মুগ ডাল', variety: 'BARI Mung-6', duration: '55–65 days', water: 'Low', fit: 94, note: 'Short cycle avoids late pre-monsoon heat and rainfall uncertainty.' },
+      { name: 'Sesame', bangla: 'তিল', variety: 'BARI Til-4', duration: '85–90 days', water: 'Low', fit: 90, note: 'Good fit for upland fields with light soils.' },
+      { name: 'Aus rice', bangla: 'আউশ ধান', variety: 'Direct seeded', duration: '100–110 days', water: 'Medium', fit: 76, note: 'Use only where supplementary irrigation is available.' },
+    ],
+    kharif2: [
+      { name: 'Aman rice', bangla: 'আমন ধান', variety: 'BRRI dhan56 / 71', duration: '110–120 days', water: 'Medium', fit: 96, note: 'Short-duration drought-tolerant varieties reduce terminal drought risk.' },
+      { name: 'Pigeon pea', bangla: 'অড়হর', variety: 'Boundary planting', duration: '150–180 days', water: 'Low', fit: 83, note: 'Deep roots and boundary planting diversify dryland production.' },
+      { name: 'Black gram', bangla: 'মাষকলাই', variety: 'Local improved type', duration: '70–85 days', water: 'Low', fit: 80, note: 'Fits well on high land with modest monsoon moisture.' },
+    ],
+  },
+  erosion: {
+    rabi: [
+      { name: 'Groundnut', bangla: 'চিনাবাদাম', variety: 'BARI Chinabadam-9', duration: '120–130 days', water: 'Low', fit: 95, note: 'Strong option for sandy, newly emerged char soils.' },
+      { name: 'Maize', bangla: 'ভুট্টা', variety: 'Hybrid, line sown', duration: '120–135 days', water: 'Medium', fit: 91, note: 'High return where irrigation and wind protection are available.' },
+      { name: 'Sweet potato', bangla: 'মিষ্টি আলু', variety: 'BARI Mistialu-12', duration: '120 days', water: 'Low', fit: 87, note: 'Vines cover fragile soil and tolerate sandy conditions.' },
+    ],
+    kharif1: [
+      { name: 'Foxtail millet', bangla: 'কাউন', variety: 'Short-duration local type', duration: '70–90 days', water: 'Low', fit: 93, note: 'Fast, low-input crop for unstable sandy char land.' },
+      { name: 'Sesame', bangla: 'তিল', variety: 'BARI Til-4', duration: '85–90 days', water: 'Low', fit: 88, note: 'Suitable on well-drained sandy loam after river recession.' },
+      { name: 'Jute', bangla: 'পাট', variety: 'Selected low basin plots', duration: '110–120 days', water: 'High', fit: 74, note: 'Reserve for stable lower fields with reliable moisture.' },
+    ],
+    kharif2: [
+      { name: 'Short Aman rice', bangla: 'স্বল্পমেয়াদি আমন', variety: 'BRRI dhan57', duration: '105–110 days', water: 'Medium', fit: 90, note: 'Quick maturity reduces exposure to late flood and erosion.' },
+      { name: 'Pumpkin', bangla: 'মিষ্টি কুমড়া', variety: 'Pit planting on char', duration: '90–120 days', water: 'Low', fit: 89, note: 'Vines stabilize surface soil and fruit stores well.' },
+      { name: 'Black gram', bangla: 'মাষকলাই', variety: 'Broadcast after flood recession', duration: '70–85 days', water: 'Low', fit: 84, note: 'Low-cost pulse suited to residual moisture.' },
+    ],
+  },
+};
+const ICONS={"audio-lines":"<path d=\"M2 10v3\"/><path d=\"M6 6v11\"/><path d=\"M10 3v18\"/><path d=\"M14 8v7\"/><path d=\"M18 5v13\"/><path d=\"M22 10v3\"/>","calendar-days":"<path d=\"M8 2v4\"/><path d=\"M16 2v4\"/><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\"/><path d=\"M3 10h18\"/><path d=\"M8 14h.01\"/><path d=\"M12 14h.01\"/><path d=\"M16 14h.01\"/><path d=\"M8 18h.01\"/><path d=\"M12 18h.01\"/><path d=\"M16 18h.01\"/>","check":"<path d=\"M20 6 9 17l-5-5\"/>","chevron-down":"<path d=\"m6 9 6 6 6-6\"/>","cloud-rain":"<path d=\"M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242\"/><path d=\"M16 14v6\"/><path d=\"M8 14v6\"/><path d=\"M12 16v6\"/>","droplets":"<path d=\"M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z\"/><path d=\"M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97\"/>","headphones":"<path d=\"M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3\"/>","leaf":"<path d=\"M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z\"/><path d=\"M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12\"/>","map-pin":"<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/>","search":"<path d=\"m21 21-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/>","shield-check":"<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"/><path d=\"m9 12 2 2 4-4\"/>","sprout":"<path d=\"M14 9.536V7a4 4 0 0 1 4-4h1.5a.5.5 0 0 1 .5.5V5a4 4 0 0 1-4 4 4 4 0 0 0-4 4c0 2 1 3 1 5a5 5 0 0 1-1 3\"/><path d=\"M4 9a5 5 0 0 1 8 4 5 5 0 0 1-8-4\"/><path d=\"M5 21h14\"/>","sun":"<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2\"/><path d=\"M12 20v2\"/><path d=\"m4.93 4.93 1.41 1.41\"/><path d=\"m17.66 17.66 1.41 1.41\"/><path d=\"M2 12h2\"/><path d=\"M20 12h2\"/><path d=\"m6.34 17.66-1.41 1.41\"/><path d=\"m19.07 4.93-1.41 1.41\"/>","waves":"<path d=\"M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1\"/><path d=\"M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1\"/><path d=\"M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1\"/>","wind":"<path d=\"M12.8 19.6A2 2 0 1 0 14 16H2\"/><path d=\"M17.5 8a2.5 2.5 0 1 1 2 4H2\"/><path d=\"M9.8 4.4A2 2 0 1 1 11 8H2\"/>","x":"<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>"};
+const icon=(n,size=16)=>`<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const zoneOrder=['salinity','flood','drought','erosion'];
+const zoneIcons={salinity:'waves',flood:'cloud-rain',drought:'sun',erosion:'wind'};
+const checklist=['Inspect seed and input inventory','Prepare raised nursery or seedbed','Confirm a safe irrigation source'];
+
+const st={zone:'salinity',district:'Satkhira',season:'kharif2',search:'',open:false,speaking:false,done:[0]};
+const app=document.getElementById('app');
+
+function groupsHTML(){
+  const q=st.search.trim().toLowerCase();
+  const list=q?zoneOrder.filter(z=>zones[z].districts.some(d=>d.toLowerCase().includes(q))):zoneOrder;
+  if(!list.length)return `<div class="empty-search">No district matched “${esc(st.search)}”.</div>`;
+  return list.map(z=>`<div class="district-group"><p><span style="background:${zones[z].color}"></span>${esc(zones[z].name)}</p><div>${
+    zones[z].districts.filter(d=>d.toLowerCase().includes(q)).map(d=>`<button class="${d===st.district?'active':''}" data-act="district" data-zone="${z}" data-district="${esc(d)}">${esc(d)}</button>`).join('')
+  }</div></div>`).join('');
+}
+
+function render(){
+  const z=zones[st.zone], s=seasons.find(x=>x.id===st.season), crops=cropPlans[st.zone][st.season];
+  app.innerHTML=`
+<main class="app-shell">
+  <div class="topographic-lines" aria-hidden="true"></div>
+  <header class="topbar">
+    <div class="brand-lockup">
+      <div class="brand-mark">${icon('sprout',21)}</div>
+      <div><p class="eyebrow">Bangladesh field intelligence</p><h1>Climate-Resilient <span>Crop Planner</span></h1></div>
+    </div>
+    <div class="header-status"><span class="status-dot"></span><div><strong>Planning outlook</strong><small>08 September 2026</small></div></div>
+  </header>
+  <section class="planner-grid">
+    <aside class="selector-panel">
+      <div class="panel-intro"><span class="step-number">01</span><div><p class="eyebrow">Start with place</p><h2>Select your district</h2></div></div>
+      <button class="district-trigger" data-act="toggle" aria-expanded="${st.open}">
+        <span class="district-pin">${icon('map-pin',19)}</span>
+        <span><small>Selected district</small><strong>${esc(st.district)}</strong></span>
+        ${icon('chevron-down',20).replace('<svg','<svg class="'+(st.open?'rotate':'')+'"')}
+      </button>
+      ${st.open?`<div class="district-popover">
+        <div class="search-box">${icon('search',17)}<input id="q" value="${esc(st.search)}" placeholder="Search all 64 districts…" aria-label="Search districts" autocomplete="off">${st.search?`<button data-act="clear" aria-label="Clear search">${icon('x',15)}</button>`:''}</div>
+        <div class="district-groups" id="groups">${groupsHTML()}</div>
+      </div>`:''}
+      <div class="zone-label"><span>Climate zones</span><small>64 districts grouped by primary risk</small></div>
+      <div class="zone-list">${zoneOrder.map(id=>{const zz=zones[id];return `
+        <button class="zone-button ${id===st.zone?'active':''}" style="--zone:${zz.color};--zone-soft:${zz.accent}" data-act="district" data-zone="${id}" data-district="${esc(zz.districts[0])}" aria-pressed="${id===st.zone}">
+          <span class="zone-icon">${icon(zoneIcons[id],19)}</span>
+          <span><strong>${esc(zz.name)}</strong><small>${zz.bangla} · ${zz.districts.length} districts</small></span>
+          <span class="zone-count">${String(zz.districts.length).padStart(2,'0')}</span>
+        </button>`}).join('')}</div>
+      <div class="field-note">${icon('shield-check',19)}<p><strong>Primary-risk planning</strong><span>Local field conditions can overlap. Confirm choices with your উপজেলা কৃষি অফিস.</span></p></div>
+    </aside>
+
+    <section class="workspace">
+      <div class="workspace-hero" style="--zone:${z.color};--zone-soft:${z.accent}">
+        <div class="hero-copy">
+          <div class="breadcrumb">${icon('map-pin',14)} Bangladesh <span>/</span> ${esc(st.district)}</div>
+          <p class="eyebrow">Resilience profile</p>
+          <h2>${esc(z.name)}</h2>
+          <p class="bangla-title">${z.bangla}</p>
+          <div class="hazard-pill"><span></span>${esc(z.hazard)}</div>
+        </div>
+        <div class="resilience-gauge">
+          <div class="gauge-ring" style="--score:${z.readiness*3.6}deg"><div><strong>${z.readiness}</strong><small>/ 100</small></div></div>
+          <p><strong>Adaptation readiness</strong><span>Based on crop fit, water demand, and seasonal exposure</span></p>
+        </div>
+        <div class="landscape" aria-hidden="true"><span class="sun-disc"></span><span class="hill one"></span><span class="hill two"></span><span class="field-lines"></span></div>
+      </div>
+
+      <div class="season-row">
+        <div class="section-heading"><span class="step-number">02</span><div><p class="eyebrow">Choose a window</p><h3>Seasonal crop plan</h3></div></div>
+        <div class="season-tabs">${seasons.map(x=>`<button class="${x.id===st.season?'active':''}" data-act="season" data-season="${x.id}" aria-pressed="${x.id===st.season}"><strong>${x.name}</strong><small>${x.months}</small></button>`).join('')}</div>
+      </div>
+
+      <div class="content-grid">
+        <div class="recommendations">
+          <div class="recommendation-header">
+            <div><p class="eyebrow">Top matches for ${esc(st.district)}</p><h3>${s.name} recommendations</h3></div>
+            <span class="season-chip">${icon('calendar-days',14)}${s.cue}</span>
+          </div>
+          <div class="crop-list">${crops.map((c,i)=>`
+            <article class="crop-card">
+              <div class="crop-rank">0${i+1}</div>
+              <div class="crop-icon">${icon('leaf',22)}</div>
+              <div class="crop-main"><div><h4>${esc(c.name)}</h4><span>${c.bangla}</span></div><p>${esc(c.variety)}</p><small>${esc(c.note)}</small></div>
+              <div class="crop-metrics"><span>${icon('calendar-days',14)}${c.duration}</span><span>${icon('droplets',14)}${c.water} water</span></div>
+              <div class="fit-score"><strong>${c.fit}%</strong><span>climate fit</span><i style="width:${c.fit}%;background:${z.color}"></i></div>
+            </article>`).join('')}</div>
+        </div>
+        <aside class="advisory-column">
+          <article class="advisory-card" style="--zone:${z.color}">
+            <div class="advisory-top"><span>${icon('cloud-rain',19)}</span><p><small>Climate advisory</small><strong>${esc(st.district)}</strong></p></div>
+            <p>${esc(z.advisory)}</p>
+            <div class="bangla-advisory" lang="bn">${z.banglaAdvisory}</div>
+            <button class="audio-button ${st.speaking?'speaking':''}" data-act="speak">
+              ${icon(st.speaking?'audio-lines':'headphones',19)}
+              <span><strong>${st.speaking?'Stop guidance':'Listen in Bangla'}</strong><small>${st.speaking?'বাংলা অডিও চলছে':'বাংলায় শুনুন'}</small></span>
+              <i><span></span><span></span><span></span><span></span></i>
+            </button>
+          </article>
+          <article class="checklist-card">
+            <div class="checklist-title">${icon('sprout',18)}<div><p class="eyebrow">This week</p><h4>Field readiness</h4></div><span>${st.done.length}/3</span></div>
+            <div class="checklist-items">${checklist.map((t,i)=>`<button data-act="check" data-i="${i}" role="checkbox" aria-checked="${st.done.includes(i)}"><span class="${st.done.includes(i)?'checked':''}">${st.done.includes(i)?icon('check',13):''}</span><p>${t}</p></button>`).join('')}</div>
+          </article>
+        </aside>
+      </div>
+    </section>
+  </section>
+  <footer><p>Built for climate-aware farm decisions across Bangladesh.</p><span>District classifications indicate a primary planning risk, not a field-level forecast.</span></footer>
+</main>`;
+  if(st.open){const q=document.getElementById('q');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length);}}
+}
+
+function speak(){
+  if(!('speechSynthesis' in window))return;
+  window.speechSynthesis.cancel();
+  if(st.speaking){st.speaking=false;render();return;}
+  const z=zones[st.zone], s=seasons.find(x=>x.id===st.season);
+  const names=cropPlans[st.zone][st.season].map(c=>c.bangla).join(', ');
+  const u=new SpeechSynthesisUtterance(`${st.district} জেলার জন্য ${s.bangla} মৌসুমের পরামর্শ। ${z.bangla} ঝুঁকি বিবেচনায় উপযুক্ত ফসল হলো ${names}। ${z.banglaAdvisory}`);
+  u.lang='bn-BD';u.rate=0.88;
+  u.onend=u.onerror=()=>{st.speaking=false;render();};
+  st.speaking=true;render();
+  window.speechSynthesis.speak(u);
+}
+
+app.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const a=b.dataset.act;
+  if(a==='toggle'){st.open=!st.open;render();}
+  else if(a==='district'){st.zone=b.dataset.zone;st.district=b.dataset.district;st.open=false;st.search='';render();}
+  else if(a==='clear'){st.search='';render();}
+  else if(a==='season'){st.season=b.dataset.season;render();}
+  else if(a==='check'){const i=+b.dataset.i;st.done=st.done.includes(i)?st.done.filter(x=>x!==i):[...st.done,i];render();}
+  else if(a==='speak')speak();
+});
+app.addEventListener('input',e=>{
+  if(e.target.id!=='q')return;
+  const had=!!st.search;st.search=e.target.value;
+  if(had!==!!st.search){render();}else document.getElementById('groups').innerHTML=groupsHTML();
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&st.open){st.open=false;render();}});
+render();
+</script>
+</body>
+</html>
